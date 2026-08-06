@@ -16,17 +16,17 @@ VelocityShield is a high-performance API security and acceleration gateway built
 
 ```mermaid
 graph TD
-    Client[Client Browser / API Client] -->|HTTP / WS| Frontend[React + Vite Frontend]
-    Client -->|API Requests| Gateway[FastAPI Backend Gateway]
+    Client["Client Browser / API Client"] -->|HTTP / WS| Frontend["React + Vite Frontend"]
+    Client -->|API Requests| Gateway["FastAPI Backend Gateway"]
     
-    subgraph Gateway Middlewares
-        Logging[Logging Middleware] --> Cache[Cache Middleware]
-        Cache --> RateLimit[Rate Limit Middleware]
+    subgraph gateway_middlewares ["Gateway Middlewares"]
+        Logging["Logging Middleware"] --> Cache["Cache Middleware"]
+        Cache -->|Cache Miss| RateLimit["Rate Limit Middleware"]
     end
     
-    Gateway --> Gateway Middlewares
-    Gateway Middlewares -->|Cache Hit| Redis[(Redis Cache / ZSET)]
-    Gateway Middlewares -->|Cache Miss / Write| Postgres[(PostgreSQL DB)]
+    Gateway --> Logging
+    Cache -->|Cache Hit| Redis[("Redis Cache / ZSET")]
+    RateLimit -->|Authorized & Under Limit| Postgres[("PostgreSQL DB")]
     
     Gateway -->|Live Metrics| Redis
 ```
